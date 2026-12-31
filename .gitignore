@@ -4,6 +4,7 @@
 !.gitattributes
 !.agents/
 !.agents/**
+!.mcp.json
 !CLAUDE.md
 
 # python temp paths

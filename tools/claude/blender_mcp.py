@@ -69,13 +69,51 @@ TOOLS = [
             "required": ["query"],
         },
     },
+    {
+        "name": "generate_sdf_mesh",
+        "description": "Generate an organic/boolean 3D STL mesh using fogleman/sdf without writing Blender mesh code (presets: chamfer_cube, hollow_frame, twisted_torus, gyroid_sphere, arch_gateway).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "preset": {"type": "string", "default": "twisted_torus"},
+                "out": {"type": "string", "default": "/tmp/sdf_mesh.stl"},
+                "samples": {"type": "integer", "default": 32768},
+            },
+            "required": ["out"],
+        },
+    },
+    {
+        "name": "generate_cad_mesh",
+        "description": "Generate a precision parametric CAD 3D GLB/STL model using build123d (presets: pedestal, column, arch_bridge, dome_pavilion).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "preset": {"type": "string", "default": "arch_bridge"},
+                "out": {"type": "string", "default": "/tmp/cad_mesh.glb"},
+            },
+            "required": ["out"],
+        },
+    },
+    {
+        "name": "awesome_search",
+        "description": "Search the offline awesome-blender catalog of Blender add-ons, AI/MCP tools, textures, and 3D resources.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "limit": {"type": "integer", "default": 10},
+            },
+            "required": ["query"],
+        },
+    },
 ]
 
 
 def run_tool(name: str, args: dict) -> tuple[str, bool]:
+    bpy_py = os.environ.get("BLENDER_PYTHON") or os.path.expanduser("~/.venoxal/bpyenv/bin/python")
+    gen_script = os.path.join(HERE, "blender_gen.py")
     if name == "blender_version":
         b = subprocess.run(["blender", "--version"], capture_output=True, text=True)
-        bpy_py = os.environ.get("BLENDER_PYTHON") or os.path.expanduser("~/.venoxal/bpyenv/bin/python")
         p = subprocess.run([bpy_py, "-c", "import bpy; print('bpy ' + bpy.app.version_string)"], capture_output=True, text=True)
         out = "\n".join([b.stdout.splitlines()[0] if b.stdout else "blender: missing", p.stdout.strip() or "bpy: missing"])
         return out, (b.returncode != 0)
@@ -102,6 +140,18 @@ def run_tool(name: str, args: dict) -> tuple[str, bool]:
         if not os.path.exists(ASSET_SCRIPT):
             return f"Venoxal-3d-library not found at {ASSET_SCRIPT}", True
         cmd = ["node", ASSET_SCRIPT, "search", args["query"], "--type", args.get("type", "all"), "--limit", str(args.get("limit", 10))]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return (r.stdout or r.stderr).strip(), (r.returncode != 0)
+    if name == "generate_sdf_mesh":
+        cmd = [bpy_py, gen_script, "sdf", "--preset", args.get("preset", "twisted_torus"), "--out", args["out"], "--samples", str(args.get("samples", 32768))]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return (r.stdout or r.stderr).strip(), (r.returncode != 0)
+    if name == "generate_cad_mesh":
+        cmd = [bpy_py, gen_script, "cad", "--preset", args.get("preset", "arch_bridge"), "--out", args["out"]]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return (r.stdout or r.stderr).strip(), (r.returncode != 0)
+    if name == "awesome_search":
+        cmd = [bpy_py, gen_script, "awesome", args["query"], "--limit", str(args.get("limit", 10))]
         r = subprocess.run(cmd, capture_output=True, text=True)
         return (r.stdout or r.stderr).strip(), (r.returncode != 0)
     return f"Unknown tool: {name}", True

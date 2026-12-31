@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "venoxal-blender": {
+      "command": "blender-mcp"
+    },
+    "mint-free-3d": {
+      "type": "http",
+      "url": "https://mcp.mint.gg/mcp"
+    },
+    "awesome-blender": {
+      "type": "http",
+      "url": "https://awesome-blender.vercel.app/api/mcp"
+    }
+  }
+}
