@@ -5,7 +5,7 @@ NEVER scan `source/` (the C++ code of Blender) and never run `blender -b --pytho
 
 ## Make a video (all commands from this folder)
 ```bash
-npm run ready                                  # new chat, once: fetches the other repositories, installs Blender, tests all nine (under 1 minute)
+npm run ready                                  # new chat, once: fetches the other repositories, installs Blender, tests all nine (about 1 minute)
 # put voice and script.txt into videos/<name>/
 npm run video -- videos/<name>                 # story.json + one sheet picture (look only at out/sheet-small.jpg)
 npm run patch -- videos/<name>/story.json "scene 4 slower"
