@@ -20,7 +20,7 @@ npm run get -- "helicopter"                    # models, people, sounds, music, 
 npm run bring -- "lighting"                    # any other file or folder by name: skills, scripts, pictures, blueprints
 npm run bring -- "lighting" --pick 1 [--from skills] [--to videos/<name>]    # copies it, default: brought/
 ```
-In a story `"model": "find:airplane"` or `"music": "find:epic"` is enough. `videos/` and `brought/` stay out of git. A fetch refused in a cloud chat: add that repository to the chat, then `npm run ready` again.
+In a story `"model": "find:airplane"` is enough. Music: leave `music` out or give one mood, `"music": "epic"`; the app chooses a gentle track and mixes it, no own `volume`, `level` or ffmpeg mix. `videos/` and `brought/` stay out of git. A fetch refused in a cloud chat: add that repository to the chat, then `npm run ready` again.
 
 | name | repository | what it gives |
 |---|---|---|
