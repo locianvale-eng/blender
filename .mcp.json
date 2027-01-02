@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "venoxal-blender": {
-      "command": "blender-mcp"
+      "command": "python3",
+      "args": ["tools/claude/blender_mcp.py"]
     },
     "mint-free-3d": {
       "type": "http",

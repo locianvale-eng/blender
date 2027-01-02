@@ -1,30 +1,48 @@
-# Headless Blender 5.4 — Low-Token Claude & Antigravity Studio
+# Venoxal main repository: videos are made here
 
-NEVER scan `source/` C++ trees or write raw `blender -b --python` directly (verbose logs waste tokens).
+This repository is the main one. The other eight are connected to it and are fetched next to this folder; nothing of them is copied into git here.
+NEVER scan `source/` (the C++ code of Blender) and never run `blender -b --python` directly: long logs waste tokens.
 
-## Fast Low-Token Workflow (70%+ Less Token Usage)
+## Make a video (all commands from this folder)
 ```bash
-blender-run --assets "cargo ship" --type model3d       # Search 17,200+ ready CC0 3D models & SFX/music
-blender-gen sdf --preset twisted_torus --out mesh.stl  # Generate organic/boolean SDF mesh (fogleman/sdf)
-blender-gen cad --preset arch_bridge --out bridge.glb  # Generate parametric CAD GLB (build123d)
-blender-gen awesome "ocean"                            # Search curated awesome-blender add-ons & tools
-blender-run --check scene.py                           # Syntax + missing camera/lights/texture check (no render)
-blender-run --preview scene.py                         # Fast 320x180 4-spp render + auto blender-qa check
-blender-run --scene-info scene.blend                   # 1-line JSON summary of objects/lights/frames
-blender-qa out.mp4                                     # Catch black, blown-out, empty, or frozen frames
-blender-run scene.py                                   # Full render (prints <=12 lines; full log: /tmp/blender_run.log)
+npm run ready                                  # new chat, once: fetches the other repositories, installs Blender, tests all nine (under 1 minute)
+# put voice and script.txt into videos/<name>/
+npm run video -- videos/<name>                 # story.json + one sheet picture (look only at out/sheet-small.jpg)
+npm run patch -- videos/<name>/story.json "scene 4 slower"
+npm run video -- videos/<name> --make          # videos/<name>/out/video.mp4, upload text, thumbnail, credits
+npm run scenes -- map.route                    # fields and example of one scene; without a name: all names
 ```
+Scenes, fields and the 10 rules: read only `../VENOXAL-Flow-/docs/QUICK.md` (one page). Where it or a printed hint says `node scripts/<x>.mjs`, type `npm run <x> --` here; commands without a name of their own: `npm run flow -- <x> ...`, list: `npm run help`.
 
-## Installed Skill Packs & MCP Servers (`.mcp.json` + `.agents/skills/`)
-- **95 Specialist Blender Skills** (`arjun988/blender-skills` + `blender-low-token` in `.agents/skills/` & `.claude/skills/`)
-- **Local MCP (`venoxal-blender` via `blender-mcp`)**: `blender_version`, `blender_check`, `blender_preview`, `blender_qa`, `asset_search`, `generate_sdf_mesh`, `generate_cad_mesh`, `awesome_search`
-- **Free 3D Model MCP (`mint-free-3d`)**: `https://mcp.mint.gg/mcp` (9,000+ CC0 GLBs, animated characters, no account required)
-- **Awesome Blender MCP (`awesome-blender`)**: `https://awesome-blender.vercel.app/api/mcp` + offline YAML index in `tools/claude/awesome_blender/`
+## Bring anything from another repository
+```bash
+npm run get -- "helicopter"                    # models, people, sounds, music, stories of all repositories; --pick 2 loads number 2 with licence and credit
+npm run bring -- "lighting"                    # any other file or folder by name: skills, scripts, pictures, blueprints
+npm run bring -- "lighting" --pick 1 [--from skills] [--to videos/<name>]    # copies it, default: brought/
+```
+In a story `"model": "find:airplane"` or `"music": "find:epic"` is enough. `videos/` and `brought/` stay out of git. A fetch refused in a cloud chat: add that repository to the chat, then `npm run ready` again.
 
-## Blender 5.4 Python API Rules (No Trial-and-Error)
-- **EEVEE**: `scene.render.engine = 'BLENDER_EEVEE'` (NOT `'BLENDER_EEVEE_NEXT'`).
-- **Cycles CPU**: `scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, `scene.cycles.use_denoising = True` (plus `oidnDenoise` CLI post-pass for headless builds).
-- **Compositor**: `scene.compositing_node_group` (NOT `scene.node_tree` or `use_nodes` alone).
-- **Principled BSDF**: use `'Specular IOR Level'`, `'Coat Weight'`, `'Subsurface Weight'`.
-- **Headless Python (`bpy`)**: `$BLENDER_PYTHON` (`~/.venoxal/bpyenv/bin/python`) includes `bpy`, `sdf`, and `build123d`.
-- **Prefer ready `.glb` / procedural imports**: `bpy.ops.import_scene.gltf(filepath=...)` or `bpy.ops.wm.stl_import(filepath=...)`.
+| name | repository | what it gives |
+|---|---|---|
+| flow | VENOXAL-Flow- | stories, maps, scenes, checks, export (the commands above) |
+| library | Venoxal-3d-library | 3D models, people, sounds, music, HDRIs |
+| vault | Venoxal-story-vault | video ideas (`npm run director -- vault`) |
+| models | free-3d-models | 8,500 free models |
+| sdf, build123d | sdf, build123d | round shapes, exact parts (`npm run model -- sdf boulder`, `-- cad ocean_bridge`) |
+| skills, awesome | blender-skills, awesome-blender | know-how and links (`npm run model -- help "water light"`) |
+
+Rules: videos in English, 9:16. Work on scenes, maps or the app belongs in VENOXAL-Flow-, models and sounds in Venoxal-3d-library. Never commit keys or files of other repositories. No paid services, no NC or ND licences.
+
+## An own Blender scene (only when no ready-made scene fits)
+```bash
+python3 tools/claude/blender_run.py --check scene.py      # syntax, camera, lights, textures, no render
+python3 tools/claude/blender_run.py --preview scene.py    # small fast picture + check for black, white or empty
+python3 tools/claude/blender_run.py --scene-info x.blend  # one line about the scene
+python3 tools/claude/blender_run.py scene.py              # full run, at most 12 lines, log: /tmp/blender_run.log
+python3 tools/claude/blender_qa.py out.mp4                # black, blown-out, empty or frozen frames
+```
+Blender comes from pip (bpy). Compiling this source (`build_files/linux/setup_headless.sh`) is possible but not needed for videos; the tools use the compiled program when it is there. MCP servers: `.mcp.json`. 95 Blender skills: `.agents/skills/`.
+
+Python API (5.x): EEVEE is `'BLENDER_EEVEE'` (not `_NEXT`); Cycles on CPU with `scene.cycles.use_denoising = True`; compositor is `scene.compositing_node_group`; Principled BSDF uses `'Specular IOR Level'`, `'Coat Weight'`, `'Subsurface Weight'`; imports are `bpy.ops.import_scene.gltf` and `bpy.ops.wm.stl_import`.
+
+Tests of the connection: `npm run test:venoxal`.

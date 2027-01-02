@@ -2,6 +2,7 @@
 """Zero-dependency stdio MCP server exposing low-token Blender, QA & 3D library tools to Claude."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -113,10 +114,12 @@ def run_tool(name: str, args: dict) -> tuple[str, bool]:
     bpy_py = os.environ.get("BLENDER_PYTHON") or os.path.expanduser("~/.venoxal/bpyenv/bin/python")
     gen_script = os.path.join(HERE, "blender_gen.py")
     if name == "blender_version":
-        b = subprocess.run(["blender", "--version"], capture_output=True, text=True)
         p = subprocess.run([bpy_py, "-c", "import bpy; print('bpy ' + bpy.app.version_string)"], capture_output=True, text=True)
-        out = "\n".join([b.stdout.splitlines()[0] if b.stdout else "blender: missing", p.stdout.strip() or "bpy: missing"])
-        return out, (b.returncode != 0)
+        found = shutil.which("blender")
+        b = subprocess.run([found, "--version"], capture_output=True, text=True).stdout if found else ""
+        # the module from pip is enough for every tool here; the compiled program is optional
+        out = "\n".join([b.splitlines()[0] if b else "blender program: not compiled (not needed)", p.stdout.strip() or "bpy: missing, run npm run ready"])
+        return out, not (b or p.stdout.strip())
     if name == "blender_check":
         r = subprocess.run([sys.executable, RUNNER, "--check", args["target"]], capture_output=True, text=True)
         return (r.stdout or r.stderr).strip(), (r.returncode != 0)

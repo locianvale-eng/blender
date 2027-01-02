@@ -7,6 +7,11 @@
 !.mcp.json
 !CLAUDE.md
 
+# Venoxal: videos and things copied from the other repositories stay out of git
+/videos/
+/brought/
+/node_modules/
+
 # python temp paths
 __pycache__/
 *.py[cod]

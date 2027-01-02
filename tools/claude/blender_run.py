@@ -19,6 +19,34 @@ QA_SCRIPT = os.path.join(HERE, "blender_qa.py")
 LOG_FILE = "/tmp/blender_run.log"
 
 
+BPY_PYTHON = os.environ.get("BLENDER_PYTHON") or os.path.expanduser("~/.venoxal/bpyenv/bin/python")
+# Blender from pip has no `blender` program: this reads the same few arguments and does the same with the module.
+BPY_SHIM = """
+import sys, runpy, bpy
+a = sys.argv[1:]; own = a[a.index('--') + 1:] if '--' in a else []; a = a[:a.index('--')] if '--' in a else a
+if '--factory-startup' in a: bpy.ops.wm.read_factory_settings()
+i = 0
+while i < len(a):
+    if a[i].endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=a[i])
+    elif a[i] in ('--python', '--python-expr'):
+        sys.argv = ['blender', '--', *own]
+        if a[i] == '--python': runpy.run_path(a[i + 1], run_name='__main__')
+        else: exec(compile(a[i + 1], 'expr', 'exec'), {'__name__': '__main__'})
+        i += 1
+    i += 1
+"""
+
+
+def blender_command() -> list[str]:
+    """The compiled Blender if there is one, else the Blender module from pip (installed by `npm run ready`)."""
+    try:
+        return [find_blender()]
+    except FileNotFoundError:
+        if os.path.isfile(BPY_PYTHON):
+            return [BPY_PYTHON, "-c", BPY_SHIM]
+        raise
+
+
 def find_blender() -> str:
     for c in [
         os.environ.get("BLENDER_BIN"),
@@ -27,12 +55,11 @@ def find_blender() -> str:
     ]:
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             return c
-    raise FileNotFoundError("Headless blender binary not found. Set BLENDER_BIN or run build_files/linux/setup_headless.sh")
+    raise FileNotFoundError("Blender not found. Run: npm run ready")
 
 
 def run_blender_cmd(args: list[str], timeout: int = 180) -> tuple[int, str]:
-    blender = find_blender()
-    proc = subprocess.run([blender, *args], capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run([*blender_command(), *args], capture_output=True, text=True, timeout=timeout)
     full_log = (proc.stdout or "") + "\n" + (proc.stderr or "")
     with open(LOG_FILE, "w", encoding="utf-8") as f:
         f.write(full_log)
