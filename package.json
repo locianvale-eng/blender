@@ -1,0 +1,22 @@
+{
+  "name": "venoxal-main",
+  "private": true,
+  "type": "module",
+  "description": "Main repository for Venoxal videos. Every command goes through tools/claude/venoxal.mjs to VENOXAL-Flow- and the other repositories.",
+  "scripts": {
+    "ready": "node tools/claude/venoxal.mjs ready",
+    "video": "node tools/claude/venoxal.mjs video",
+    "patch": "node tools/claude/venoxal.mjs patch",
+    "scenes": "node tools/claude/venoxal.mjs scenes",
+    "get": "node tools/claude/venoxal.mjs get",
+    "bring": "node tools/claude/venoxal.mjs bring",
+    "keep": "node tools/claude/venoxal.mjs keep",
+    "model": "node tools/claude/venoxal.mjs model",
+    "director": "node tools/claude/venoxal.mjs director",
+    "repos": "node tools/claude/venoxal.mjs repos",
+    "status": "node tools/claude/venoxal.mjs status",
+    "flow": "node tools/claude/venoxal.mjs",
+    "help": "node tools/claude/venoxal.mjs help",
+    "test:venoxal": "node --test tools/claude/venoxal.test.mjs"
+  }
+}
